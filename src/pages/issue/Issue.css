@@ -55,11 +55,10 @@
 .send-card__note { font-size: 12px; margin: 0 0 8px; }
 .banner-sent { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 13.5px; color: var(--ok); }
 
-/* Step tabs (non-numbered): one strip across the page, under the header, tabs split by thin dividers. */
+/* Step tabs (non-numbered): one strip across the page, under the header; no dividers, current tab on a light blue background. */
 .steps { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 16px; overflow-x: auto; }
 .steps__tab { flex: 1 1 0; min-width: max-content; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: none;
   padding: 12px 14px; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--muted); cursor: pointer; position: relative; white-space: nowrap; }
-.steps__tab + .steps__tab { border-left: 1px solid var(--line); }
 .steps__tab:first-child { border-radius: 12px 0 0 12px; }
 .steps__tab:last-child { border-radius: 0 12px 12px 0; }
 .steps__tab:hover:not(:disabled) { background: var(--bg-soft); color: var(--ink); }
@@ -101,3 +100,4 @@
 .sent-modal__dot { width: 8px; height: 8px; border-radius: 50%; background: #F59E0B; flex: none; margin-top: 5px; }
 .sent-modal__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
 .send-card__note--after { margin: 10px 0 0; font-size: 12px; line-height: 1.45; }
+.ready ~ .kv + .side-cta { margin-top: 16px; }

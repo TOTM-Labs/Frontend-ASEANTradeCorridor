@@ -35,7 +35,6 @@ export function IssuePage() {
   const [touched, setTouched] = useState<Set<string>>(new Set());
   const [attempted, setAttempted] = useState(false);
   const [attachments, setAttachments] = useState<Attachment[]>([]);
-  const [embedPdf, setEmbedPdf] = useState(true);
   const [phase, setPhase] = useState<Phase>('edit');
   const [notice, setNotice] = useState<{ tone: 'ok' | 'bad' | 'info'; title: string; text?: string } | null>(null);
   const [issued, setIssued] = useState<IssueResponse | null>(null);
@@ -150,7 +149,7 @@ export function IssuePage() {
 
   const saveCurrentDraft = () => {
     try {
-      const { draft, withoutAttachments } = saveDraft({ id: draftId ?? undefined, origin, form, attachments, embedPdf });
+      const { draft, withoutAttachments } = saveDraft({ id: draftId ?? undefined, origin, form, attachments, embedPdf: false });
       setDraftId(draft.id);
       const when = fmtDateTime(draft.savedAt).split(' · ')[1];
       setNotice({
@@ -165,7 +164,6 @@ export function IssuePage() {
   const openDraft = (d: Draft) => {
     setForm(d.form);
     setAttachments([]); // attachments are no longer part of an eLC; ignore any kept in older drafts
-    setEmbedPdf(d.embedPdf);
     setOrigin(d.origin);
     setSignCardShown(false);
     setDraftId(d.id);
@@ -187,10 +185,6 @@ export function IssuePage() {
     setNotice(null);
     try {
       const files = attachments.map(({ filename, mimeType, data }) => ({ filename, mimeType, data }));
-      if (embedPdf) {
-        const { elcPdfBase64 } = await import('@/shared/services/pdf');
-        files.push({ filename: `${form.fields.lcNumber}.pdf`, mimeType: 'application/pdf', data: elcPdfBase64(form) });
-      }
       // Keep the signing pop-up up long enough to read, even when the API answers quickly.
       const [r] = await Promise.all([trustApi.issueElc({ data: apiData(form), attachments: files }), new Promise((ok) => setTimeout(ok, 2200))]);
       rememberSigned(r.data.vc);
@@ -281,7 +275,7 @@ export function IssuePage() {
             </div>
           )}
         </Card>
-        <SidePanel form={form} done={done} issues={issues} showIssues={attempted || issues > 0} embedPdf={embedPdf} setEmbedPdf={setEmbedPdf}
+        <SidePanel form={form} done={done} issues={issues} showIssues={attempted || issues > 0}
           phase={phase} onSign={() => void sign()} issued={issued} issuedAt={issuedAt}
           sent={isSent} showSignCard={signCardShown} sendCard={isIssued ? <SendCard vc={issued.vc} ctl={sendCtl} showCheck /> : null} />
       </div>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { CheckCircle2, Download, List, Signature } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, Checkbox, ElcSummaryCard, KeyValue, Mark } from '@/shared/components';
+import { Button, Card, ElcSummaryCard, KeyValue, Mark } from '@/shared/components';
 import { REQUIRED_KEYS, type ElcForm } from '@/shared/services/elcModel';
 import { downloadJson } from '@/shared/services/files';
 import { fmtDateTime } from '@/shared/services/format';
@@ -12,8 +12,6 @@ interface Props {
   done: number;
   issues: number;
   showIssues: boolean;
-  embedPdf: boolean;
-  setEmbedPdf: (v: boolean) => void;
   phase: 'edit' | 'signing' | 'failed' | 'issued';
   onSign: () => void;
   issued: IssueResponse | null;
@@ -53,7 +51,7 @@ export function SidePanel(p: Props) {
           <Button variant="primary" size="lg" block icon={<List size={18} />} className="side-cta" onClick={() => navigate(`/overview/${encodeURIComponent(p.issued!.vcId)}`)}>View in Overview</Button>
           <Button variant="ghost" block icon={<Download size={16} />} className="side-cta" data-tour="download-elc"
             onClick={() => downloadJson(p.issued!.vc, `${p.form.fields.lcNumber || p.issued!.txId}.json`)}>Download signed eLC</Button>
-          <p className="side-note muted">{p.embedPdf ? 'PDF copy embedded · ' : ''}recorded in Audit log</p>
+          <p className="side-note muted">Recorded in Audit log</p>
         </Card>
       </div>
     );
@@ -74,7 +72,6 @@ export function SidePanel(p: Props) {
         </div>
         <div className={`progress${showBad ? ' progress--warn' : ''}`}><span style={{ width: `${(p.done / total) * 100}%` }} /></div>
         <KeyValue rows={[{ label: 'Format', value: 'W3C credential' }]} />
-        <div className="side-check"><Checkbox label="Embed a PDF copy" checked={p.embedPdf} onChange={(e) => p.setEmbedPdf(e.target.checked)} /></div>
         <Button variant="primary" size="lg" block className="side-cta" icon={<Signature size={18} />} data-tour="sign"
           loading={p.phase === 'signing'} onClick={p.onSign}>
           {p.phase === 'signing' ? 'Signing…' : p.phase === 'failed' ? 'Try again' : 'Sign & issue eLC'}

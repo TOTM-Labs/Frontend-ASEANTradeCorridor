@@ -6,6 +6,7 @@ import { TestDocsToggle } from '@/test-docs/TestDocsToggle'; // test-docs
 import { JURISDICTIONS, PORTAL } from '@/config/portal';
 import { initials, useAuth } from '@/shared/services/auth';
 import { Flag } from '@/shared/components/Flag/Flag';
+import { useInboxUnread } from '@/shared/services/inboxBadge';
 import './AppShell.css';
 
 const NAV = [
@@ -18,6 +19,7 @@ const NAV = [
 
 export function AppShell() {
   const [collapsed, setCollapsed] = useState(false);
+  const unread = useInboxUnread(PORTAL.features.inbox);
   return (
     <div className={`shell${collapsed ? ' shell--collapsed' : ''}`}>
       <aside className="sidebar">
@@ -31,6 +33,7 @@ export function AppShell() {
             <NavLink key={to} to={to} className={({ isActive }) => `nav__item${isActive ? ' nav__item--active' : ''}`} title={label}>
               <Icon size={17} strokeWidth={1.75} />
               <span className="nav__label">{label}</span>
+              {to === '/inbox' && unread > 0 && <span className="nav__badge" aria-label={`${unread} unread`}>{unread > 99 ? '99+' : unread}</span>}
             </NavLink>
           ))}
         </nav>

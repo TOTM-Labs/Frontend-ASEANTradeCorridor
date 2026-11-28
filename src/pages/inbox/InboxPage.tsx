@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Download, FileJson, FileKey2, FileText, Image as ImageIcon, Inbox, RefreshCw, ShieldCheck } from 'lucide-react';
-import { PORTAL } from '@/config/portal';
+import { PORTAL, partyName } from '@/config/portal';
+import { notifyInboxChanged } from '@/shared/services/inboxBadge';
 import {
   Banner, Button, Chip, CopyId, EmptyState, PageHeader, Pagination, RowMenu, SearchInput, Spinner, StatusPill, TableCard, paginate,
 } from '@/shared/components';
@@ -41,6 +42,7 @@ export function InboxPage() {
     if (f.readAt) return;
     const r = await trustApi.inboxAck(f.fileId);
     setData((list) => (list ?? []).map((x) => (x.fileId === f.fileId ? r.data : x)));
+    notifyInboxChanged();
   };
 
   const download = async (f: InboxFile) => {
@@ -72,7 +74,7 @@ export function InboxPage() {
 
   return (
     <>
-      <PageHeader title="Inbox" subtitle={`${PORTAL.inboxName}: files ${PORTAL.inboxSenderLabel} sent to ${PORTAL.bank.name}. Kept for 30 days.`}
+      <PageHeader title="Inbox" subtitle={`${PORTAL.inboxName}: files ${partyName(PORTAL.inboxSenderLabel)} sent to ${PORTAL.bank.name} through ${PORTAL.inboxSenderLabel}. Kept for 30 days.`}
         actions={<Button variant="ghost" icon={<RefreshCw size={15} />} onClick={reload} loading={loading && !!data}>Refresh</Button>} />
       {error && <Banner tone="bad" title="Could not load the inbox">{error.message}</Banner>}
       {msg && <Banner tone={msg.tone} title={msg.text} onClose={() => setMsg(null)} />}
@@ -94,7 +96,7 @@ export function InboxPage() {
             {data && !rows.length && (
               <tr><td colSpan={7} className="tbl__empty">
                 <EmptyState icon={<Inbox size={20} />} title={files.length ? 'No files match' : 'No files yet'}>
-                  {files.length ? 'Try another search or filter.' : `Files ${PORTAL.inboxSenderLabel} sends will appear here.`}
+                  {files.length ? 'Try another search or filter.' : `Files ${partyName(PORTAL.inboxSenderLabel)} sends through ${PORTAL.inboxSenderLabel} will appear here.`}
                 </EmptyState>
               </td></tr>
             )}
@@ -108,7 +110,7 @@ export function InboxPage() {
                 </td>
                 <td>{f.txId ? <CopyId value={f.txId} full /> : <span className="faint">—</span>}</td>
                 <td>{f.vcId ? <CopyId value={f.vcId} /> : <span className="faint">—</span>}</td>
-                <td>{f.sentBy ?? f.from.toUpperCase()}</td>
+                <td>{partyName(f.sentBy ?? f.from)}</td>
                 <td>{fmtDateTime(f.sentAt)}</td>
                 <td><StatusPill status={f.readAt ? 'Read' : 'New'} /></td>
                 <td>

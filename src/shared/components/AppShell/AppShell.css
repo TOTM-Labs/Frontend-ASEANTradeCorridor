@@ -45,3 +45,9 @@
 .shell--collapsed .user-menu { left: 0; right: auto; width: 200px; }
 .user-menu__label { padding: 6px 10px 2px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--faint); }
 .user-menu__sep { height: 1px; background: var(--line-2); margin: 4px 0; }
+
+/* Unread count on the Inbox menu item. */
+.nav__badge { margin-left: auto; min-width: 22px; height: 18px; padding: 0 6px; border-radius: 999px; background: var(--primary); color: #fff;
+  font-size: 11px; font-weight: 600; display: inline-grid; place-items: center; line-height: 1; }
+.nav__item { position: relative; }
+.shell--collapsed .nav__badge { position: absolute; top: 4px; right: 6px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px; }

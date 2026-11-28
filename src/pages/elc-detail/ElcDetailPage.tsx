@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Download } from 'lucide-react';
 import {
   Banner, Button, Card, CopyId, ElcReadOnly, FileDrop, KeyValue, PageHeader, Spinner, StatusPill,
 } from '@/shared/components';
+import { partyName } from '@/config/portal';
 import { toEvent } from '@/shared/services/auditEvents';
 import { formFromVc } from '@/shared/services/elcModel';
 import { downloadJson, readJson } from '@/shared/services/files';
@@ -103,7 +104,7 @@ export function ElcDetailPage() {
                 {(activity.data ?? []).slice(0, 5).map((e) => (
                   <li key={e.key}>
                     <span className={`activity__dot activity__dot--${e.result?.tone === 'bad' ? 'bad' : e.category === 'issuing' ? 'ok' : 'info'}`} />
-                    <span><strong>{e.label}</strong><span className="tbl__sub">{e.result?.text ?? e.code} · {e.by}</span></span>
+                    <span><strong>{e.label}</strong><span className="tbl__sub">{e.result?.text ?? e.code} · {partyName(e.by)}</span></span>
                     <span className="activity__time">{fmtDateTime(e.time)}</span>
                   </li>
                 ))}

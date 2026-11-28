@@ -11,6 +11,7 @@ import { takeVerifyHandoff } from '@/shared/services/session';
 import {
   looksLikeJwt, looksLikeVc, parseCredentialText, verifyCredential, type Check, type Verification,
 } from '@/shared/services/verification';
+import { RecentInbox } from './RecentInbox';
 import { TestDocsPicker } from '@/test-docs/TestDocsPicker'; // test-docs
 import './Verify.css';
 
@@ -91,6 +92,7 @@ export function VerifyPage() {
             )}
             <p className="verify-note"><Lock size={13} /> The file is used only for this check and is never stored. Only the result is recorded.</p>
           </Card>
+          <RecentInbox onOpen={run} />
           <TestDocsPicker onPick={onTestDoc} />{/* test-docs */}
           </div>
           <div className="sticky">

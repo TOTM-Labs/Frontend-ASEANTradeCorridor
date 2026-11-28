@@ -81,3 +81,7 @@ export function jurisdictionFromLabel(label?: string | null): Jurisdiction | nul
   if (!label) return null;
   return Object.values(JURISDICTIONS).find((j) => label.endsWith(`· ${j.name}`)) ?? null;
 }
+
+/** Who did it, as shown on eLC pages: a partner platform's own events are shown as the partner bank behind it
+ *  (e.g. checks run on the external platform appear as that platform's bank, not the platform's name). */
+export const partyName = (by: string) => PORTAL.partners.find((p) => p.platform?.toUpperCase() === by.toUpperCase())?.name ?? by;
