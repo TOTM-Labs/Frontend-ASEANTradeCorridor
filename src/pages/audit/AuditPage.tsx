@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ChevronDown, ChevronUp, Download, Lock, RefreshCw } from 'lucide-react';
-import { PORTAL } from '@/config/portal';
+import { PORTAL, auditActor } from '@/config/portal';
 import {
   Banner, Button, Chip, CopyId, DateRangeMenu, EmptyState, PageHeader, Pagination, SearchInput, Spacer, Spinner, StatusPill, TableCard,
   allTime, daysAgo, rangeBounds, type RangePreset, type RangeValue,
@@ -43,7 +43,7 @@ export function AuditPage() {
     const s = q.trim().toLowerCase();
     return inRange
       .filter((e) => filter === 'all' || (filter === 'problems' ? e.problem : e.category === filter))
-      .filter((e) => !s || [e.txId, e.vcId, e.label, e.code, e.by, e.line.requestId].some((x) => (x ?? '').toLowerCase().includes(s)));
+      .filter((e) => !s || [e.txId, e.vcId, e.label, e.code, e.by, auditActor(e.by), e.line.requestId].some((x) => (x ?? '').toLowerCase().includes(s)));
   }, [inRange, filter, q]);
   useEffect(() => setPage(1), [q, filter, range]);
 
@@ -54,7 +54,7 @@ export function AuditPage() {
 
   const exportCsv = () => downloadCsv([
     ['Time', 'Event', 'Code', 'Tx ID', 'VC ID', 'By', 'Result', 'Request ID'],
-    ...rows.map((e) => [e.time, e.label, e.code, e.txId, e.vcId, e.by, e.result?.text ?? '', e.line.requestId]),
+    ...rows.map((e) => [e.time, e.label, e.code, e.txId, e.vcId, auditActor(e.by), e.result?.text ?? '', e.line.requestId]),
   ], `audit-log-${new Date().toISOString().slice(0, 10)}.csv`);
 
   return (
@@ -116,7 +116,7 @@ function Row({ e, open, onToggle }: { e: AuditEvent; open: boolean; onToggle: ()
         <td>{e.label}<span className="tbl__sub mono">{e.code}</span></td>
         <td>{e.txId ? <CopyId value={e.txId} full /> : <span className="faint">—</span>}</td>
         <td>{e.vcId ? <span className="mono muted">{e.vcId.replace(/^urn:uuid:/, '').slice(0, 4)}…{e.vcId.slice(-4)}</span> : <span className="faint">—</span>}</td>
-        <td>{e.by}</td>
+        <td>{auditActor(e.by)}</td>
         <td>{e.result ? <StatusPill status={e.result.text} tone={e.result.tone === 'none' ? 'neutral' : e.result.tone} /> : <span className="faint">—</span>}</td>
         <td>{open ? <ChevronUp size={16} className="muted" /> : <ChevronDown size={16} className="muted" />}</td>
       </tr>

@@ -51,7 +51,7 @@ export const PORTAL = {
     inbox: true,
   },
   /** Credentials not issued by TOTM are verified on this platform (pila-verifier: PILA SDK + NDAKey). */
-  externalPlatform: { name: 'PILA', jurisdiction: 'VN' as JurisdictionCode },
+  externalPlatform: { name: 'PILA', fullName: 'PILA NDAKey', jurisdiction: 'VN' as JurisdictionCode },
   /** Inbox page: its name and who sends to it. */
   inboxName: 'Alpha ID Inbox',
   inboxSenderLabel: 'PILA',
@@ -85,3 +85,7 @@ export function jurisdictionFromLabel(label?: string | null): Jurisdiction | nul
 /** Who did it, as shown on eLC pages: a partner platform's own events are shown as the partner bank behind it
  *  (e.g. checks run on the external platform appear as that platform's bank, not the platform's name). */
 export const partyName = (by: string) => PORTAL.partners.find((p) => p.platform?.toUpperCase() === by.toUpperCase())?.name ?? by;
+
+/** Audit log "By": the external platform is shown by its full product name (PILA → PILA NDAKey). */
+export const auditActor = (by: string) =>
+  by.toUpperCase() === PORTAL.externalPlatform.name.toUpperCase() ? PORTAL.externalPlatform.fullName : by;
