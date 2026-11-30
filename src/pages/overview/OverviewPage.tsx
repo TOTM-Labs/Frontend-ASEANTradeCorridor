@@ -2,14 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, Copy, Download, FileText, History, Plus, Send, XCircle } from 'lucide-react';
 import { PORTAL, partnerByBic } from '@/config/portal';
-import { advisingPartner } from '@/pages/issue/SendToAdvisingBank';
 import {
   Banner, Button, Chip, CopyId, DateRangeMenu, EmptyState, PageHeader, Pagination, RowMenu, SearchInput, Spacer, Spinner,
   StatusPill, TableCard, allTime, daysAgo, paginate, rangeBounds, startOfYear, type RangePreset, type RangeValue,
 } from '@/shared/components';
-import { copyText, downloadCsv, downloadJson } from '@/shared/services/files';
+import { copyText, downloadCsv } from '@/shared/services/files';
 import { daysUntil, fmtDate, relativeExpiry } from '@/shared/services/format';
-import { signedElc } from '@/shared/services/session';
 import { trustApi, type ElcSent, type VcRecord } from '@/shared/services/trustApi';
 import { useAsync } from '@/shared/services/useAsync';
 import './Overview.css';
@@ -34,9 +32,6 @@ export function OverviewPage() {
   const [range, setRange] = useState<RangeValue>({ preset: '90' });
   const [page, setPage] = useState(1);
   const [msg, setMsg] = useState<{ tone: 'info' | 'bad'; text: string } | null>(null);
-  // Sends made from this page, until the list is reloaded.
-  const [sentNow, setSentNow] = useState<Record<string, ElcSent>>({});
-  const [sending, setSending] = useState<string | null>(null);
 
   const inRange = useMemo(() => {
     const [from, to] = rangeBounds(range, PRESETS);
@@ -55,28 +50,10 @@ export function OverviewPage() {
     .sort((a, b) => (a.validUntil ?? '').localeCompare(b.validUntil ?? ''));
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
 
-  const download = (v: VcRecord) => {
-    const vc = signedElc(v.vcId);
-    if (vc) downloadJson(vc, `${(vc.credentialSubject as { lcNumber?: string } | undefined)?.lcNumber ?? v.txId}.json`);
-  };
+  const sentOf = (v: VcRecord) => v.sent ?? null;
 
-  const sentOf = (v: VcRecord) => sentNow[v.vcId] ?? v.sent ?? null;
-
-  /** Send from the list when the signed eLC is in this browser session; otherwise open the eLC to load its file. */
-  const send = async (v: VcRecord) => {
-    const vc = signedElc(v.vcId);
-    if (!vc || !advisingPartner(vc)) { navigate(elcPath(v.vcId)); return; }
-    setSending(v.vcId);
-    try {
-      const r = await trustApi.sendElc(v.txId, vc);
-      setSentNow((m) => ({ ...m, [v.vcId]: r.data }));
-      setMsg({ tone: 'info', text: `${v.txId} sent to ${r.data.toName}` });
-    } catch (e) {
-      setMsg({ tone: 'bad', text: `Could not send ${v.txId}: ${(e as Error).message}` });
-    } finally {
-      setSending(null);
-    }
-  };
+  /** eLC content is not kept in the browser: sending opens the eLC, where the user loads its signed file. */
+  const send = (v: VcRecord) => navigate(elcPath(v.vcId));
 
   const exportCsv = () => downloadCsv([
     ['Tx ID', 'VC ID', 'Issued', 'Expires', 'Status', 'Sent to', 'Sent at'],
@@ -133,7 +110,6 @@ export function OverviewPage() {
             {paginate(rows, page, PAGE).map((v) => {
               const exp = relativeExpiry(v.validUntil);
               const isNew = -daysUntil(v.createdAt) < 1;
-              const hasFile = !!signedElc(v.vcId);
               return (
                 <tr key={v.vcId} className="tbl__row--click" onClick={() => navigate(elcPath(v.vcId))}>
                   <td><span className="row gap-8"><CopyId value={v.txId} full />{isNew && <span className="new-tag">NEW</span>}</span></td>
@@ -142,15 +118,13 @@ export function OverviewPage() {
                   <td>{fmtDate(v.validUntil)}<span className={`tbl__sub tone-${v.status === 'active' ? exp.tone : 'muted'}`}>{v.status === 'active' || v.status === 'expired' ? exp.text : ''}</span></td>
                   <td><StatusPill status={v.status} /></td>
                   <td onClick={(e) => e.stopPropagation()}>
-                    <SentCell sent={sentOf(v)} canSend={v.status === 'active'} busy={sending === v.vcId} onSend={() => void send(v)} />
+                    <SentCell sent={sentOf(v)} canSend={v.status === 'active'} busy={false} onSend={() => send(v)} />
                   </td>
                   <td>
                     <RowMenu items={[
                       { label: 'View details', icon: <FileText size={15} />, onClick: () => navigate(elcPath(v.vcId)) },
-                      ...(v.status === 'active' && !sentOf(v) ? [{ label: `Send to ${PORTAL.partners.find((p) => p.platform)?.name ?? 'advising bank'}`, icon: <Send size={15} />, onClick: () => void send(v),
-                        title: hasFile ? undefined : 'Opens the eLC so you can load its signed file, then send' }] : []),
-                      { label: 'Download signed eLC', icon: <Download size={15} />, disabled: !hasFile, onClick: () => download(v),
-                        title: hasFile ? undefined : 'Only eLCs issued in this browser session can be downloaded here' },
+                      ...(v.status === 'active' && !sentOf(v) ? [{ label: `Send to ${PORTAL.partners.find((p) => p.platform)?.name ?? 'advising bank'}`, icon: <Send size={15} />, onClick: () => send(v),
+                        title: 'Opens the eLC so you can load its signed file, then send' }] : []),
                       { label: 'Copy Tx ID', icon: <Copy size={15} />, onClick: () => { void copyText(v.txId); setMsg({ tone: 'info', text: `Copied ${v.txId}` }); } },
                       { label: 'Copy VC ID', icon: <Copy size={15} />, onClick: () => { void copyText(v.vcId); setMsg({ tone: 'info', text: 'Copied VC ID' }); } },
                       { label: 'View in Audit log', icon: <History size={15} />, dividerBefore: true, onClick: () => navigate(`/audit?q=${encodeURIComponent(v.txId)}`) },

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, ChevronsUpDown, FilePlus2, History, Inbox, LayoutGrid, LogOut, MousePointerClick, PlayCircle, ShieldCheck } from 'lucide-react';
+import { ChevronsUpDown, FilePlus2, History, Inbox, LayoutGrid, LogOut, MousePointerClick, PlayCircle, ShieldCheck } from 'lucide-react';
 import { useDemo } from '@/demo/DemoProvider';
 import { TestDocsToggle } from '@/test-docs/TestDocsToggle'; // test-docs
 import { JURISDICTIONS, PORTAL } from '@/config/portal';
@@ -18,10 +18,9 @@ const NAV = [
 ];
 
 export function AppShell() {
-  const [collapsed, setCollapsed] = useState(false);
   const unread = useInboxUnread(PORTAL.features.inbox);
   return (
-    <div className={`shell${collapsed ? ' shell--collapsed' : ''}`}>
+    <div className="shell">
       <aside className="sidebar">
         <div className="brand" title={`${PORTAL.brand.portal} · ${JURISDICTIONS[PORTAL.bank.jurisdiction].name}`}>
           <img className="brand__img" src={PORTAL.brand.logo} alt={PORTAL.brand.name} />
@@ -41,9 +40,6 @@ export function AppShell() {
           <UserMenu />
           <div className="managed"><span className="dot" /> Managed by {PORTAL.managedBy}</div>
         </div>
-        <button className="collapse-btn" onClick={() => setCollapsed((c) => !c)} aria-label={collapsed ? 'Expand menu' : 'Collapse menu'}>
-          {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-        </button>
       </aside>
       <main className="main">
         <Outlet />

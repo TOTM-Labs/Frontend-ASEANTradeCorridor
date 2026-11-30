@@ -9,7 +9,6 @@ import { toEvent } from '@/shared/services/auditEvents';
 import { formFromVc } from '@/shared/services/elcModel';
 import { downloadJson, readJson } from '@/shared/services/files';
 import { daysUntil, fmtDate, fmtDateTime } from '@/shared/services/format';
-import { rememberSigned, signedElc } from '@/shared/services/session';
 import { lookupBank, trustApi } from '@/shared/services/trustApi';
 import { useAsync } from '@/shared/services/useAsync';
 import { SendCard, useSendElc } from '@/pages/issue/SendToAdvisingBank';
@@ -25,7 +24,7 @@ export function ElcDetailPage() {
     return { ...r, issuerName: issuer?.name ?? null };
   }, [vcId]);
   const activity = useAsync(() => trustApi.audit(500).then((r) => r.data.lines.map(toEvent).filter((e) => e.vcId === vcId || (rec.data && e.txId === rec.data.txId))), [vcId, rec.data?.txId]);
-  const [vc, setVc] = useState<Record<string, unknown> | null>(() => signedElc(vcId));
+  const [vc, setVc] = useState<Record<string, unknown> | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const sendCtl = useSendElc(rec.data?.txId, vc, rec.data?.sent ?? null);
 
@@ -36,7 +35,6 @@ export function ElcDetailPage() {
     try {
       const v = (await readJson(files[0])) as Record<string, unknown>;
       if (v.id !== vcId) { setFileError('This file is a different eLC (its VC ID does not match this record).'); return; }
-      rememberSigned(v);
       setVc(v);
     } catch (e) {
       setFileError((e as Error).message);

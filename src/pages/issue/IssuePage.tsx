@@ -9,7 +9,6 @@ import {
 import { readBase64, readJson } from '@/shared/services/files';
 import { fmtDateTime } from '@/shared/services/format';
 import { ApiError } from '@/shared/services/http';
-import { rememberSigned } from '@/shared/services/session';
 import { deleteDraft, saveDraft, type Draft } from '@/shared/services/drafts';
 import { DraftsMenu } from './DraftsMenu';
 import { trustApi, type IssueResponse } from '@/shared/services/trustApi';
@@ -187,7 +186,6 @@ export function IssuePage() {
       const files = attachments.map(({ filename, mimeType, data }) => ({ filename, mimeType, data }));
       // Keep the signing pop-up up long enough to read, even when the API answers quickly.
       const [r] = await Promise.all([trustApi.issueElc({ data: apiData(form), attachments: files }), new Promise((ok) => setTimeout(ok, 2200))]);
-      rememberSigned(r.data.vc);
       if (draftId) { deleteDraft(draftId); setDraftId(null); }
       setIssued(r.data);
       setIssuedAt(new Date().toISOString());

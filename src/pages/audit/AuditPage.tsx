@@ -124,10 +124,22 @@ function Row({ e, open, onToggle }: { e: AuditEvent; open: boolean; onToggle: ()
         <tr className="audit__detail">
           <td />
           <td colSpan={6}>
-            <div className="audit__grid">
-              {e.details.map((d) => (
-                <div key={d.label}><span className="muted">{d.label}</span><span className={d.mono ? 'mono' : ''}>{d.value}</span></div>
-              ))}
+            <div className="audit__detail-body">
+              {(['id', 'check', 'text'] as const).map((kind) => {
+                const list = e.details.filter((d) => d.kind === kind);
+                return list.length > 0 && (
+                  <div key={kind} className={`audit__grid audit__grid--${kind}`}>
+                    {list.map((d) => (
+                      <div key={d.label}>
+                        <span className="muted">{d.label}</span>
+                        {kind === 'id' ? <CopyId value={d.value} full />
+                          : kind === 'check' ? <StatusPill status={d.value} tone={!d.tone || d.tone === 'none' ? 'neutral' : d.tone} />
+                          : <span>{d.value}</span>}
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
             </div>
           </td>
         </tr>

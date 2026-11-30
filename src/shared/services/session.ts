@@ -1,30 +1,8 @@
-// What this browser session knows beyond the API: signed eLCs issued here (the API never stores eLC content), and a
-// file handed from the inbox to the verify page.
+// A file handed from the inbox to the verify page (in memory only).
 
-const KEY = 'alpha-portal:signed-elcs';
-const memory = new Map<string, Record<string, unknown>>();
-
-export function rememberSigned(vc: Record<string, unknown>) {
-  const id = String(vc.id ?? '');
-  if (!id) return;
-  memory.set(id, vc);
-  try {
-    const all = JSON.parse(sessionStorage.getItem(KEY) ?? '{}');
-    all[id] = vc;
-    sessionStorage.setItem(KEY, JSON.stringify(all));
-  } catch {
-    /* storage full or blocked: the memory copy still works until reload */
-  }
-}
-
-export function signedElc(vcId: string): Record<string, unknown> | null {
-  if (memory.has(vcId)) return memory.get(vcId)!;
-  try {
-    return JSON.parse(sessionStorage.getItem(KEY) ?? '{}')[vcId] ?? null;
-  } catch {
-    return null;
-  }
-}
+// Signed eLCs are no longer kept in this browser: every eLC opened from the Overview shows IDs and status only,
+// and its details appear after the user opens the signed file. Clear copies older builds left in this tab.
+try { sessionStorage.removeItem('alpha-portal:signed-elcs'); } catch { /* blocked */ }
 
 let handoff: { vc: unknown; fileName: string } | null = null;
 export const setVerifyHandoff = (vc: unknown, fileName: string) => { handoff = { vc, fileName }; };
